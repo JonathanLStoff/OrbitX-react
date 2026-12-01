@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Orbit-X Privacy Policy</title>
+<meta name="description" content="How Orbit-X: Show Control (StoffAudio) handles user and device data." />
+<link rel="icon" href="/favicon.ico" />
+<link rel="canonical" href="https://orbit-x.app/privacy" />
+<!-- Static page so /privacy answers HTTP 200 (the SPA route is served through 404.html). Source: OrbitX/docs/privacy-policy.md -->
+<style>
+  :root { --bg: #0b0d14; --fg: #e6e8ef; --muted: #9aa0b4; --link: #5fd4e6; --rule: #262a38; }
+  @media (prefers-color-scheme: light) { :root { --bg: #ffffff; --fg: #1a1c24; --muted: #5a6072; --link: #0a7d90; --rule: #e1e4ec; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 'Inter', 'Segoe UI', -apple-system, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 2rem; margin: 0 0 12px; }
+  h2 { margin-top: 2.2em; font-size: 1.35rem; }
+  h3 { margin-top: 1.6em; font-size: 1.1rem; }
+  a { color: var(--link); }
+  .meta { color: var(--muted); }
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; }
+  li { margin: 0.3em 0; }
+  nav { margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">&larr; orbit-x.app</a></nav>
+
+<h1>Orbit-X Privacy Policy</h1>
+<p class="meta">
+<strong>Effective Date:</strong> November 16, 2026<br />
+<strong>Last Updated:</strong> November 16, 2026<br />
+<strong>Entity:</strong> StoffAudio ("we", "us", or "our")<br />
+<strong>Website:</strong> <a href="https://www.orbit-x.app">https://www.orbit-x.app</a><br />
+<strong>Privacy Policy URL:</strong> <a href="https://www.orbit-x.app/privacy">https://www.orbit-x.app/privacy</a><br />
+<strong>Contact Email:</strong> <a href="mailto:info@orbit-x.app">info@orbit-x.app</a>
+</p>
+
+<hr />
+
+<h2>1. Overview &amp; Local-First Commitment</h2>
+<p>Orbit-X ("Orbit-X: Show Control") is a live performance show-control application for macOS, Windows, Linux, iOS, iPadOS, and Android, alongside our public website at <a href="https://www.orbit-x.app">https://www.orbit-x.app</a>.</p>
+<p>Orbit-X is architected as a <strong>local-first application</strong>:</p>
+<ul>
+<li>Your show projects (<code>.obx</code> / <code>.orbx</code> files), audio stems, video cues, still images, lighting looks, MIDI sequences, and hardware routing configurations remain <strong>locally on your device</strong> unless you explicitly export or share them using your operating system's file or share sheets.</li>
+<li>We do <strong>not</strong> sell, rent, or broker your personal data, show files, or media assets to any third party.</li>
+<li>We do <strong>not</strong> embed third-party behavioral advertising SDKs or cross-app tracking identifiers in the Orbit-X desktop or mobile applications (<code>NSPrivacyTracking = false</code>).</li>
+</ul>
+
+<hr />
+
+<h2>2. Information We Collect &amp; How It Is Handled</h2>
+
+<h3>2.1 Show Files, Media Assets, and Device Permissions (Local Data Handling)</h3>
+<p>When you create or open a show in Orbit-X:</p>
+<ul>
+<li><strong>Project Bundles (<code>.obx</code>) &amp; Working Copies:</strong> Orbit-X stores active working copies, waveform caches, and application settings in your operating system's local application data directory (and, on iOS/iPadOS, in the app's local <code>Documents</code> folder accessible via the Apple Files app when you save or export).</li>
+<li><strong>Files, Photos &amp; Videos Access (iOS, iPadOS, Android, Desktop):</strong> When you add a cue (<code>+ Add cue</code>) or open a project, Orbit-X uses the native system document picker (<code>UIDocumentPickerViewController</code> / Android Storage Access Framework / desktop file dialog) or the system photo/video picker (<code>PHPickerViewController</code> / Android Photo Picker). Orbit-X only reads the specific files, photos, or videos you select and imports them into your local show project. We never scan or upload your photo library or filesystem in the background.</li>
+<li><strong>Audio, Video, MIDI, and DMX Hardware:</strong> Orbit-X enumerates connected audio output interfaces (CoreAudio, ASIO, WASAPI, ALSA, AAudio, AVAudioSession), display monitors, MIDI ports, and lighting interfaces solely on your device so you can route cues and recover automatically if a device is unplugged during a live performance.</li>
+<li><strong>Local Network &amp; Remote Control:</strong> When using network-based show control protocols (such as OSC, Art-Net/sACN DMX over Ethernet/Wi-Fi, or companion remote/second-screen discovery on your local LAN), traffic remains on your local network between the devices you configure.</li>
+</ul>
+
+<h3>2.2 Analytics &amp; Telemetry</h3>
+<ul>
+<li><strong>Desktop &amp; Mobile Application:</strong> The Orbit-X application does <strong>not</strong> run background analytics trackers or behavioral profiling. Your cue lists, cue names, media filenames, and show timing are never transmitted to StoffAudio.</li>
+<li><strong>Website (<code>orbit-x.app</code>):</strong> Our website may collect standard, aggregated web server access logs (such as browser type, referring page, and coarse request timestamps) and standard Core Web Vitals metrics solely to maintain site availability and performance.</li>
+</ul>
+
+<h3>2.3 Bug Diagnostics &amp; Crash Logs</h3>
+<ul>
+<li><strong>Local Diagnostic Logs:</strong> Orbit-X writes operational and error logs locally on your device (to the local application log directory in release builds, or standard output during development) to help diagnose audio/video engine resets, media transcoding errors, or hardware disconnects.</li>
+<li><strong>Voluntary Diagnostic Sharing &amp; OS Crash Reports:</strong> Diagnostic logs stay on your device unless you choose to attach or email them to us when requesting support. If you opt in to operating-system crash reporting through Apple (App Store / TestFlight), Google Play, or Microsoft Store, those platforms may provide us with anonymized crash stack traces and device model/OS version metadata governed by your OS privacy settings.</li>
+<li><strong>Required Reason APIs (Apple Platforms):</strong> As declared in our iOS <code>PrivacyInfo.xcprivacy</code> manifest, Orbit-X accesses file timestamps (<code>C617.1</code>), system boot time / monotonic clocks (<code>35F9.1</code> for deterministic show cue timing), and user defaults (<code>CA92.1</code>) strictly on-device for core app functionality.</li>
+</ul>
+
+<h3>2.4 User Feedback, Support &amp; Licensing</h3>
+<ul>
+<li><strong>Support &amp; Feedback Inquiries:</strong> When you contact us via email (<a href="mailto:info@orbit-x.app">info@orbit-x.app</a>), Discord, or social channels to report a bug, request a feature, or ask a question, we receive your email address or handle and any information or project files you voluntarily include so we can reply and improve Orbit-X.</li>
+<li><strong>License Verification:</strong> If you enter a commercial or supporter license key in Orbit-X Settings, your associated email address and license key are stored in your local settings file to display your license status.</li>
+</ul>
+
+<hr />
+
+<h2>3. Third-Party Services &amp; Integrations</h2>
+<p>Orbit-X integrates only with services necessary to distribute the software, process voluntary donations, or connect to community channels you choose to visit:</p>
+<ol>
+<li><strong>Software Distribution &amp; App Stores:</strong>
+<ul>
+<li><strong>Apple App Store &amp; TestFlight</strong> (iOS, iPadOS, macOS)</li>
+<li><strong>Google Play Store</strong> (Android)</li>
+<li><strong>Microsoft Store</strong> (Windows)</li>
+<li><strong>Cloudsmith</strong> (Linux APT <code>.deb</code> and DNF/RPM <code>.rpm</code> package repositories)</li>
+<li><strong>GitHub Releases &amp; Supabase Storage</strong> (Direct desktop installer downloads hosted on <code>supabase.co</code> S3 storage and GitHub)</li>
+</ul>
+When you download Orbit-X or receive updates from these platforms, your download request is subject to the respective platform's privacy policy.</li>
+<li><strong>Donations &amp; Payments:</strong>
+<ul>
+<li>Voluntary contributions made through the <strong>Donate</strong> button on our website are processed directly by <strong>PayPal</strong>. StoffAudio does not receive or store your credit card or bank account numbers.</li>
+</ul></li>
+<li><strong>Community &amp; Social Links:</strong>
+<ul>
+<li>Links to <strong>Discord</strong>, <strong>Instagram</strong>, and <strong>TikTok</strong> on our website or in the app open those external platforms only when you click them.</li>
+</ul></li>
+</ol>
+
+<hr />
+
+<h2>4. Data Retention &amp; Deletion</h2>
+<ul>
+<li><strong>On-Device Data:</strong> Because your projects, cached media, and settings are stored locally on your device, you have full control over them at all times. You can delete individual <code>.obx</code> show files, clear recent project lists in the app, or uninstall Orbit-X to remove all app-sandboxed data.</li>
+<li><strong>Support Correspondence:</strong> If you have emailed us for support or feedback and wish to have your correspondence or contact details deleted, email <a href="mailto:info@orbit-x.app">info@orbit-x.app</a> and we will delete those records promptly (within 30 days), except where retention is required by applicable law.</li>
+</ul>
+
+<hr />
+
+<h2>5. Children's Privacy</h2>
+<p>Orbit-X is a general-audience technical production tool used in theaters, schools, churches, and live venues. We do not knowingly collect personal information from children under 13 (or the applicable age of digital consent in your jurisdiction). Because the Orbit-X app operates locally without user accounts or data collection, students and educators can use Orbit-X in educational theater environments without submitting personal data to StoffAudio.</p>
+
+<hr />
+
+<h2>6. Your Privacy Rights (GDPR, CCPA &amp; Global Standards)</h2>
+<p>Depending on where you live, you may have the right to request access to, correction of, export of, or deletion of any personal information we hold about you (such as support emails or license records), and to opt out of any sale or sharing of personal information (which we never engage in). To exercise any privacy right, contact us at <a href="mailto:info@orbit-x.app">info@orbit-x.app</a>.</p>
+
+<hr />
+
+<h2>7. Changes to This Privacy Policy</h2>
+<p>We may update this Privacy Policy as Orbit-X evolves (for example, if optional cloud collaboration or licensing features are introduced in the future). When we make material changes, we will update the "Last Updated" date at the top of this page and publish the revised policy at <a href="https://www.orbit-x.app/privacy">https://www.orbit-x.app/privacy</a>.</p>
+
+<hr />
+
+<h2>8. Contact Us</h2>
+<p>If you have any questions, concerns, or requests regarding this Privacy Policy or how Orbit-X handles data, please contact:</p>
+<p><strong>StoffAudio (Jonathan Stoff)</strong><br />
+Email: <a href="mailto:info@orbit-x.app">info@orbit-x.app</a><br />
+Website: <a href="https://www.orbit-x.app">https://www.orbit-x.app</a></p>
+</main>
+</body>
+</html>
