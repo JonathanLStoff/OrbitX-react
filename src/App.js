@@ -1592,7 +1592,7 @@ function App() {
           >
             {/* mp4s are gitignored here, so the tour is served from Supabase (make market-pub uploads it) */}
             <source
-              src="https://rvcfjohfhblhvpnshzbd.supabase.co/storage/v1/object/public/orbitx-application-download/discover-orbitx/final_wide_16x9.mp4"
+              src="https://rvcfjohfhblhvpnshzbd.supabase.co/storage/v1/object/public/orbitx-application-download/discover-orbitx/final_wide_16x9.mp4?v=20261208b"
               type="video/mp4"
             />
             Your browser does not support the video tag.
