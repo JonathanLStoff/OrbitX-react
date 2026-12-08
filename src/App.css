@@ -1969,3 +1969,25 @@ body {
     animation: none;
   }
 }
+
+.pinned-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pinned-bg img {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  object-fit: cover;
+}
+
+.pinned-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #000 0%, transparent 12%, transparent 88%, #050505 100%);
+}

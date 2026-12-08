@@ -212,51 +212,63 @@ const platformIcons = {
 const mediaItems = [
   {
     id: 'board',
-    src: '/marketing/screens/01-audio-board.png',
-    alt: 'Orbit‑X cue list with songs and sound effects and the GO button',
-    caption: 'One cue list, one GO button. Songs, sound effects, videos and pictures fire in order.',
+    src: '/marketing/screens/00-board.webp',
+    alt: 'Orbit‑X cue list for a talent show with the GO button',
+    caption: 'One cue list, one GO button. Songs, sound effects, videos, pictures and lights fire in order.',
+  },
+  {
+    id: 'go',
+    src: '/marketing/screens/01-go.webp',
+    alt: 'A cue playing in green with the next cue on standby in cyan',
+    caption: 'Green is playing, cyan is next. Press GO and the show moves on.',
   },
   {
     id: 'trim',
-    src: '/marketing/screens/03-audio-edit-edit.png',
-    alt: 'Orbit‑X Edit tab trimming a song on its waveform',
-    caption: 'Trim the start and end on the waveform, with fades in and out.',
+    src: '/marketing/screens/02-waveform_trim.webp',
+    alt: 'Edit tab trimming a song on its waveform',
+    caption: 'Trim a song on its waveform, with fades in and out.',
+  },
+  {
+    id: 'loop',
+    src: '/marketing/screens/03-loop_chain.webp',
+    alt: 'General tab with Loop on and the next cue set to start with this one',
+    caption: 'Loop a backdrop and let the next cue start by itself.',
   },
   {
     id: 'timing',
-    src: '/marketing/screens/06-audio-edit-timing.png',
-    alt: 'Orbit‑X Timing tab with pre-wait, loop and auto-follow settings',
-    caption: 'Pre-waits, loops and follow-ons, so cues run themselves.',
+    src: '/marketing/screens/04-timing.webp',
+    alt: 'Timing tab with a pre-wait countdown',
+    caption: 'Pre-waits count down and fire the cue for you.',
   },
   {
     id: 'mix',
-    src: '/marketing/screens/05-audio-edit-mix.png',
-    alt: 'Orbit‑X Mix tab with gain, pan and output routing for a cue',
-    caption: 'Gain, pan, mute and solo per cue, routed to the outputs you have.',
+    src: '/marketing/screens/05-mix.webp',
+    alt: 'Mix tab with volume, pan and routing for a cue',
+    caption: 'Volume, pan, routing and submixes for every cue.',
   },
   {
     id: 'plugins',
-    src: '/marketing/screens/04-audio-edit-plugins.png',
-    alt: 'Orbit‑X Plugins tab with the effect chain for a cue',
-    caption: 'Add effects to a cue and set their order, top to bottom.',
+    src: '/marketing/screens/06-plugins.webp',
+    alt: 'Plugins tab with an EQ and a reverb on a cue',
+    caption: 'Built-in effects on every cue: an EQ, then a reverb, top to bottom.',
+  },
+  {
+    id: 'lighting',
+    src: '/marketing/screens/07-lighting.webp',
+    alt: 'A stage-lights cue on standby and the red Blackout button lit',
+    caption: 'Lights are cues too, and Blackout takes every light dark at once.',
+  },
+  {
+    id: 'solo',
+    src: '/marketing/screens/08-solo.webp',
+    alt: 'Mix tab with Solo pressed on a song',
+    caption: 'Solo a cue in your headphones while the audience keeps hearing the show.',
   },
   {
     id: 'video',
-    src: '/marketing/screens/07-video-board.png',
-    alt: 'Orbit‑X cue list with video cues',
-    caption: 'Videos and pictures are cues too, with fit, fill, fades and transitions.',
-  },
-  {
-    id: 'video-trim',
-    src: '/marketing/screens/09-video-edit-edit.png',
-    alt: 'Orbit‑X Edit tab trimming a video cue with its preview',
+    src: '/marketing/screens/09-preview_look.webp',
+    alt: 'Edit tab for a video cue with its picture preview',
     caption: 'Trim and fade a video with its picture in front of you.',
-  },
-  {
-    id: 'image',
-    src: '/marketing/screens/13-image-board.png',
-    alt: 'Orbit‑X picture cue on standby with its preview',
-    caption: 'A picture cue holds on screen until the next GO.',
   },
 ];
 
@@ -334,12 +346,12 @@ function HeroGo() {
 }
 
 const storyImages = {
-  'cue-list': '/marketing/app-board.webp',
-  timing: '/marketing/screens/06-audio-edit-timing.png',
-  sound: '/marketing/screens/05-audio-edit-mix.png',
-  video: '/marketing/screens/09-video-edit-edit.png',
-  'every-device': '/marketing/screens/13-image-board.png',
-  'show-night': '/marketing/screens/01-audio-board.png',
+  'cue-list': '/marketing/screens/01-go.webp',
+  timing: '/marketing/screens/04-timing.webp',
+  sound: '/marketing/screens/06-plugins.webp',
+  video: '/marketing/screens/09-preview_look.webp',
+  'every-device': '/marketing/screens/03-loop_chain.webp',
+  'show-night': '/marketing/screens/07-lighting.webp',
 };
 
 function FeatureStory({ highlights }) {
@@ -1091,7 +1103,9 @@ function App() {
               padding: '140px 0 160px',
             }}
           >
-            <img src="/marketing/orbit-bg.webp" alt="" aria-hidden="true" style={backgroundStyle} />
+            <div className="pinned-bg" aria-hidden="true">
+              <img src="/marketing/orbit-bg.webp" alt="" />
+            </div>
             <AppReveal />
             <div className="features-showcase">
               <h2 className="section-title">Your whole show in one cue list</h2>
