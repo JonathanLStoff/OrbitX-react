@@ -539,7 +539,7 @@ function MediaGallery({ items }) {
               <img
                 src={item.src.replace('.webp', '-1600.webp')}
                 srcSet={`${item.src.replace('.webp', '-1600.webp')} 1600w, ${item.src} 2560w`}
-                sizes="(max-width: 900px) 88vw, 1000px"
+                sizes="(max-width: 900px) 88vw, 1400px"
                 alt={item.alt}
                 loading="lazy"
                 decoding="async"
