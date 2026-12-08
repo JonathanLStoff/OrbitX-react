@@ -717,14 +717,6 @@ body {
   line-height: 1.7;
 }
 
-.media-grid {
-  width: 100%;
-  max-width: 1100px;
-  display: grid;
-  gap: 28px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
 /* Promo video wrapper and styling */
 .promo-wrapper {
   width: 100%;
@@ -770,45 +762,182 @@ body {
 }
 
 
-.media-card {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 24px;
-  overflow: hidden;
+.gallery {
+  width: 100%;
+  max-width: 1280px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px 20px 24px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-  backdrop-filter: blur(18px);
+  gap: 18px;
 }
 
-.media-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(146, 235, 255, 0.5);
+.gallery-track {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 24px 12%;
+  scrollbar-width: none;
+  perspective: 1400px;
+}
+
+.gallery-track::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-slide {
+  flex: 0 0 76%;
+  margin: 0;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0.45;
+  transform: scale(0.86) rotateY(var(--tilt, 0deg));
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.gallery-slide-current {
+  opacity: 1;
+  transform: none;
+}
+
+.gallery-slide-current ~ .gallery-slide {
+  --tilt: -10deg;
+}
+
+.gallery-slide:not(.gallery-slide-current):not(.gallery-slide-current ~ .gallery-slide) {
+  --tilt: 10deg;
+}
+
+.gallery-slide:not(.gallery-slide-current):hover {
+  opacity: 0.85;
+  transform: scale(0.92) rotateY(0deg);
+}
+
+.gallery-image {
+  display: block;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(10, 14, 28, 0.6);
+  cursor: zoom-in;
   box-shadow: 0 22px 46px rgba(56, 110, 255, 0.18);
 }
 
-.media-image-wrapper {
-  position: relative;
-  overflow: hidden;
-  border-radius: 18px;
-  aspect-ratio: 16 / 10;
-  background: rgba(10, 14, 28, 0.6);
+.gallery-slide:not(.gallery-slide-current) .gallery-image {
+  cursor: pointer;
 }
 
-.media-image-wrapper img {
+.gallery-image img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
   display: block;
 }
 
-.media-card figcaption {
+.gallery-slide figcaption {
   margin: 0;
-  font-size: 0.95rem;
+  text-align: center;
+  font-size: 1rem;
   color: rgba(230, 242, 255, 0.88);
   line-height: 1.6;
+}
+
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.gallery-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gallery-arrow:hover {
+  border-color: rgba(146, 235, 255, 0.6);
+}
+
+.gallery-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.gallery-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.gallery-dot-current {
+  width: 26px;
+  background: rgba(130, 242, 255, 0.9);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 4vh 4vw;
+  background: rgba(4, 6, 14, 0.92);
+  cursor: zoom-out;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 86vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.lightbox-caption {
+  margin: 0;
+  color: rgba(230, 242, 255, 0.9);
+  text-align: center;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1.8rem;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-track {
+    scroll-behavior: auto;
+  }
+
+  .gallery-slide {
+    transition: none;
+  }
 }
 
 .contact-section {
@@ -1158,12 +1287,12 @@ body {
     padding: 0 16px;
   }
 
-  .media-grid {
-    gap: 20px;
+  .gallery-slide {
+    flex-basis: 88%;
   }
 
-  .media-card {
-    padding: 18px;
+  .gallery-track {
+    padding: 16px 6%;
   }
 
   .contact-card {

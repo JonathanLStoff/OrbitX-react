@@ -110,12 +110,7 @@ const storesData = [
     name: 'Google Play',
     badge: 'google-play.png',
     platforms: 'Android phones and tablets',
-    href: null,
-    // Closed test: Play only lets group members opt in, so the group comes first.
-    beta: [
-      { label: '1. Join the closed beta group', href: 'https://groups.google.com/g/orbit-x-testers' },
-      { label: '2. Become a tester on Google Play', href: 'https://play.google.com/apps/testing/com.stoffaudio.orbitx' },
-    ],
+    href: 'https://play.google.com/store/apps/details?id=com.stoffaudio.orbitx',
   },
 ];
 
@@ -221,12 +216,113 @@ const mediaItems = [
     caption: 'Gain, pan, mute and solo per cue, routed to the outputs you have.',
   },
   {
+    id: 'plugins',
+    src: '/marketing/screens/04-audio-edit-plugins.png',
+    alt: 'Orbit‑X Plugins tab with the effect chain for a cue',
+    caption: 'Add effects to a cue and set their order, top to bottom.',
+  },
+  {
     id: 'video',
     src: '/marketing/screens/07-video-board.png',
     alt: 'Orbit‑X cue list with video cues',
     caption: 'Videos and pictures are cues too, with fit, fill, fades and transitions.',
   },
+  {
+    id: 'video-trim',
+    src: '/marketing/screens/09-video-edit-edit.png',
+    alt: 'Orbit‑X Edit tab trimming a video cue with its preview',
+    caption: 'Trim and fade a video with its picture in front of you.',
+  },
+  {
+    id: 'image',
+    src: '/marketing/screens/13-image-board.png',
+    alt: 'Orbit‑X picture cue on standby with its preview',
+    caption: 'A picture cue holds on screen until the next GO.',
+  },
 ];
+
+function MediaGallery({ items }) {
+  const [current, setCurrent] = useState(0);
+  const [open, setOpen] = useState(null);
+  const trackRef = useRef(null);
+  const count = items.length;
+
+  const go = (index) => {
+    const next = (index + count) % count;
+    setCurrent(next);
+    trackRef.current?.children[next]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  };
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setCurrent(Number(entry.target.dataset.index))),
+      { root: track, threshold: 0.6 },
+    );
+    Array.from(track.children).forEach((child) => observer.observe(child));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (open === null) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpen(null);
+      if (event.key === 'ArrowRight') setOpen((i) => (i + 1) % count);
+      if (event.key === 'ArrowLeft') setOpen((i) => (i - 1 + count) % count);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, count]);
+
+  return (
+    <div className="gallery">
+      <div className="gallery-track" ref={trackRef}>
+        {items.map((item, index) => (
+          <figure
+            key={item.id}
+            data-index={index}
+            className={`gallery-slide ${index === current ? 'gallery-slide-current' : ''}`}
+          >
+            <button type="button" className="gallery-image" onClick={() => (index === current ? setOpen(index) : go(index))}
+              aria-label={index === current ? `Enlarge: ${item.alt}` : `Show: ${item.alt}`}>
+              <img src={item.src} alt={item.alt} loading="lazy" />
+            </button>
+            <figcaption>{item.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div className="gallery-controls">
+        <button type="button" className="gallery-arrow" onClick={() => go(current - 1)} aria-label="Previous screenshot">
+          ‹
+        </button>
+        <div className="gallery-dots">
+          {items.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`gallery-dot ${index === current ? 'gallery-dot-current' : ''}`}
+              onClick={() => go(index)}
+              aria-label={`Screenshot ${index + 1}`}
+            />
+          ))}
+        </div>
+        <button type="button" className="gallery-arrow" onClick={() => go(current + 1)} aria-label="Next screenshot">
+          ›
+        </button>
+      </div>
+      {open !== null && (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={items[open].alt} onClick={() => setOpen(null)}>
+          <img src={items[open].src} alt={items[open].alt} />
+          <p className="lightbox-caption">{items[open].caption}</p>
+          <button type="button" className="lightbox-close" onClick={() => setOpen(null)} aria-label="Close">
+            ×
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const roadmapFlowChart = `
 flowchart TD
@@ -1159,16 +1255,7 @@ function App() {
             Full screen
           </button>
         </div>
-        <div className="media-grid">
-          {mediaItems.map((item) => (
-            <figure key={item.id} className="media-card">
-              <div className="media-image-wrapper">
-                <img src={item.src} alt={item.alt} loading="lazy" />
-              </div>
-              <figcaption>{item.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
+        <MediaGallery items={mediaItems} />
       </section>
     );
   };
