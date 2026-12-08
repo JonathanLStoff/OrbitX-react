@@ -240,7 +240,6 @@ body {
   border: 1px solid rgba(146, 235, 255, 0.18);
   border-radius: 18px;
   padding: 20px 24px;
-  backdrop-filter: blur(16px);
   box-shadow: 0 18px 36px rgba(5, 6, 14, 0.55);
 }
 
@@ -354,7 +353,6 @@ body {
   position: relative;
   overflow: hidden;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  backdrop-filter: blur(18px);
 }
 
 .download-card::after {
@@ -1050,7 +1048,6 @@ body {
   flex-direction: column;
   gap: 16px;
   box-shadow: 0 18px 46px rgba(12, 16, 32, 0.54);
-  backdrop-filter: blur(18px);
   text-align: left;
 }
 
@@ -1166,7 +1163,6 @@ body {
   flex-direction: column;
   gap: 14px;
   box-shadow: 0 18px 46px rgba(12, 16, 32, 0.54);
-  backdrop-filter: blur(18px);
   text-align: left;
 }
 
@@ -1231,7 +1227,6 @@ body {
   padding: 28px 32px;
   background: rgba(0, 0, 0, 0.82);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
 }
 
 .footer-content {
@@ -1380,7 +1375,6 @@ body {
   border-radius: 40px;
   background: radial-gradient(60% 60% at 30% 40%, rgba(140, 0, 255, 0.45), transparent 70%),
     radial-gradient(50% 60% at 75% 60%, rgba(45, 255, 248, 0.3), transparent 70%);
-  filter: blur(60px);
   opacity: 0.9;
 }
 
@@ -1504,7 +1498,6 @@ body {
   }
 
   .app-reveal::before {
-    filter: blur(60px);
   }
 
   .app-reveal-frame::after {
@@ -1521,7 +1514,7 @@ body {
   border-radius: 22px;
   background: rgba(17, 17, 21, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(12px);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   text-align: left;
 }
@@ -1700,14 +1693,12 @@ body {
   object-position: top left;
   opacity: 0;
   transform: scale(1.06);
-  filter: blur(6px);
-  transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
+  transition: opacity 0.5s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .story-visual img.story-image-active {
   opacity: 1;
   transform: none;
-  filter: none;
 }
 
 .story-counter {
@@ -1776,11 +1767,11 @@ body {
   position: relative;
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.25s ease;
-  will-change: transform;
 }
 
 .tilt.tilt-on {
   transition: transform 0.06s linear;
+  will-change: transform;
 }
 
 .tilt::before {
@@ -1886,7 +1877,6 @@ body {
   to {
     opacity: 0;
     transform: scale(0.985);
-    filter: blur(6px);
   }
 }
 
@@ -1894,7 +1884,6 @@ body {
   from {
     opacity: 0;
     transform: translateY(28px) scale(1.01);
-    filter: blur(8px);
   }
 }
 

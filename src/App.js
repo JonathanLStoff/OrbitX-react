@@ -397,9 +397,11 @@ function FeatureStory({ highlights }) {
         {highlights.map((highlight, index) => (
           <img
             key={highlight.id}
-            src={imageFor(highlight, index)}
+            src={imageFor(highlight, index).replace('.webp', '-1600.webp')}
             alt=""
-            loading="lazy"
+            decoding="async"
+            width="1600"
+            height="900"
             className={index === active ? 'story-image-active' : ''}
           />
         ))}
@@ -414,7 +416,13 @@ function FeatureStory({ highlights }) {
             data-index={index}
             className={`feature-detail-card story-card ${index === active ? 'story-card-active' : ''}`}
           >
-            <img className="story-inline-image" src={imageFor(highlight, index)} alt="" loading="lazy" />
+            <img
+              className="story-inline-image"
+              src={imageFor(highlight, index).replace('.webp', '-1600.webp')}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
             <h4>{highlight.title}</h4>
             <ul>
               {highlight.points.map((point) => (
@@ -528,7 +536,16 @@ function MediaGallery({ items }) {
           >
             <button type="button" className="gallery-image" onClick={() => (index === current ? setOpen(index) : go(index))}
               aria-label={index === current ? `Enlarge: ${item.alt}` : `Show: ${item.alt}`}>
-              <img src={item.src} alt={item.alt} loading="lazy" />
+              <img
+                src={item.src.replace('.webp', '-1600.webp')}
+                srcSet={`${item.src.replace('.webp', '-1600.webp')} 1600w, ${item.src} 2560w`}
+                sizes="(max-width: 900px) 88vw, 1000px"
+                alt={item.alt}
+                loading="lazy"
+                decoding="async"
+                width="1600"
+                height="900"
+              />
             </button>
             <figcaption>{item.caption}</figcaption>
           </figure>
