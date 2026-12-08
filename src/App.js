@@ -1547,8 +1547,8 @@ function App() {
           <span className="eyebrow">Media</span>
           <h1>See Orbit‑X in action</h1>
           <p>
-            A one-minute tour: build a cue list, trim a song, loop the background music, let cues count down
-            themselves, mix and add effects.
+            A two-minute tour: build a cue list, trim a song, loop a backdrop, let cues count down themselves,
+            mix, solo, add effects, give a video a look and run the lights.
           </p>
         </div>
         <div className="promo-wrapper">
@@ -1563,7 +1563,7 @@ function App() {
           >
             {/* mp4s are gitignored here, so the tour is served from Supabase (make market-pub uploads it) */}
             <source
-              src="https://rvcfjohfhblhvpnshzbd.supabase.co/storage/v1/object/public/orbitx-application-download/run-your-whole-show-from-one-button/final_wide_16x9.mp4"
+              src="https://rvcfjohfhblhvpnshzbd.supabase.co/storage/v1/object/public/orbitx-application-download/discover-orbitx/final_wide_16x9.mp4"
               type="video/mp4"
             />
             Your browser does not support the video tag.

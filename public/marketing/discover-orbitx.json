@@ -1,0 +1,35 @@
+{
+  "date": "2.0.9",
+  "mode": "evergreen_full_app",
+  "slug": "discover-orbitx",
+  "title": "Meet OrbitX: The Easy Way to Run Show Music, Videos & Pictures",
+  "summary": "Line up songs, sound effects, videos, and pictures in one playlist and run your whole show with one button — on Mac, Windows, Linux, iOS, and Android.",
+  "markdown": "# Meet OrbitX: Live Shows Made Simple\n\nWhether you're running sound for a school play, a talent show, a live stream, or a community event, **OrbitX** keeps every song, sound effect, video, and picture in one place.\n\n- **One button: GO**: Your whole show lives in one playlist. Hit the giant GO button and the next song, sound effect, or video fires right on cue.\n- **Trim songs visually**: Trim any song right on its waveform, so the dead air at the start is gone and it ends exactly where you want.\n- **Loops and auto-chains**: Loop a background video under a scene, and let the next cue start by itself alongside it.\n- **Countdown timers**: Give a cue a countdown and it fires itself, so the scene change happens hands-free while you watch the stage.\n- **Set every level**: Every cue keeps its own volume, so the quiet ballad and the big finale both sound right without touching a fader.\n- **Add effects**: Add effects to any cue, like a little reverb on a voice, right inside the same window.\n\nSee it in action at [orbit-x.app](https://orbit-x.app).\n",
+  "highlights": [
+    {
+      "title": "Run Music, Sound Effects, Videos & Pictures with One Button",
+      "summary": "Line up all your songs, sound effects, background videos, and pictures in one clean playlist and fire them right on cue with the giant GO button or spacebar."
+    },
+    {
+      "title": "Trim Songs Visually & Loop Background Music Smoothly",
+      "summary": "See the actual audio waveform, drag the start and end handles to cut out dead air, and loop background tracks without any awkward pause or gap."
+    },
+    {
+      "title": "Auto-Chain Cues with Countdown Timers",
+      "summary": "Set a pre-wait countdown or make one cue automatically trigger the next so sound effects, scene transitions, and videos run themselves hands-free."
+    },
+    {
+      "title": "Works on Mac, Windows, Linux, iPhone, iPad & Android",
+      "summary": "Build your show on a laptop and open the exact same .obx project file on Windows, Mac, Linux, or even your phone backstage."
+    },
+    {
+      "title": "Auto-Save Protection & Self-Healing Playback",
+      "summary": "Every edit is saved automatically in the background so a crash never ruins your show, and if a speaker or USB cable gets bumped, OrbitX reconnects automatically."
+    }
+  ],
+  "media": {
+    "videoWide": "https://rvcfjohfhblhvpnshzbd.storage.supabase.co/storage/v1/object/public/orbitx-application-download/discover-orbitx/final_wide_16x9.mp4",
+    "videoShort": "https://rvcfjohfhblhvpnshzbd.storage.supabase.co/storage/v1/object/public/orbitx-application-download/discover-orbitx/final_short_9x16.mp4",
+    "heroImage": "https://rvcfjohfhblhvpnshzbd.storage.supabase.co/storage/v1/object/public/orbitx-application-download/discover-orbitx/ui_hero.png"
+  }
+}
