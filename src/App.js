@@ -344,10 +344,10 @@ function MediaGallery({ items }) {
 
 const roadmapFlowChart = `
 flowchart TD
-  phase1([Phase 1 • Systems Foundation])
-  phase2([Phase 2 • Basic Multimedia & MIDI Support])
-  phase3([Phase 3 • Ease of Use & Advanced Features])
-  release([Release])
+  phase1([Phase 1 • Systems Foundation ✓ Done])
+  release([Released • Orbit‑X 2.0 on the stores])
+  phase2([Phase 2 • Multimedia & MIDI • Nearly done])
+  phase3([Phase 3 • Ease of Use & Advanced Features • In progress])
 
   phase1 -.-> p1_item1[Per-action visual customization: color and styling]
   p1_item1 -.-> p1_item2[Integrated EQ and mixer]
@@ -358,7 +358,11 @@ flowchart TD
   p1_item6 -.-> p1_item7[Multi-selection and batch actions]
   p1_item7 -.-> p1_item8[Built-in updater]
 
-  phase1 --> phase2
+  phase1 --> release
+  release -.-> r_item1[Windows, macOS, Linux, Android, iPhone and iPad]
+  r_item1 -.-> r_item2[Microsoft Store, Google Play, APT, DNF and winget]
+
+  release --> phase2
   phase2 -.-> p2_item1[Custom MIDI signal routing]
   p2_item1 -.-> p2_item2[VST and AU plugin hosting]
   p2_item2 -.-> p2_item3[Video playback and timeline support]
@@ -373,13 +377,10 @@ flowchart TD
   p3_item2 -.-> p3_item3[Integrated video and image editor]
   p3_item3 -.-> p3_item4[DMX programming editor]
 
-  phase3 --> release
-  
-
-  class phase1,phase2,phase3 phaseCard;
-  class release releaseCard;
+  class phase1,release doneCard;
+  class phase2,phase3 phaseCard;
   classDef phaseCard fill:#060c1f,stroke:#8C00FF,stroke-width:2px,color:#f7fbff;
-  classDef releaseCard fill:#1a0a0a,stroke:#DC2626,stroke-width:2px,color:#f7fbff;
+  classDef doneCard fill:#06170e,stroke:#22C55E,stroke-width:2px,color:#f7fbff;
 `;
 
 const NAV_HEIGHT = 96;
@@ -401,7 +402,7 @@ function MermaidChart({ chart }) {
           try {
             const parser = new DOMParser();
             const doc = parser.parseFromString(svg, 'image/svg+xml');
-            const phaseGroups = doc.querySelectorAll('g.phaseCard');
+            const phaseGroups = doc.querySelectorAll('g.phaseCard, g.doneCard');
             phaseGroups.forEach((g) => {
               const rect = g.querySelector('rect');
               if (rect) {
@@ -800,7 +801,7 @@ function App() {
             <div style={overlayStyle} />
             <h1 className="hero-headline">Orbit‑X</h1>
             <h2 className="hero-subline">Run the sound, video and pictures for a live show from one cue list. Press GO.</h2>
-            <div className="hero-meta">Free for Windows, Mac, Linux and Android</div>
+            <div className="hero-meta">Free for all platforms</div>
           </section>
 
           {/* Second Section */}
@@ -1081,13 +1082,13 @@ function App() {
             <span className="eyebrow">Roadmap</span>
             <h1>Orbit‑X release map</h1>
             <p>
-              A quick glance at upcoming feature flights, integrations, and creative experiments. Treat these nodes as
-              placeholders—swap in real milestones whenever priorities shift.
+              Orbit‑X 2.0 is out on every platform. Phase 2 (multimedia and MIDI) is nearly done, and work on
+              Phase 3 (ease of use and advanced features) runs alongside it.
             </p>
             <MermaidChart chart={roadmapFlowChart} />
             <p className="roadmap-note">
-              Update this Mermaid flow chart anytime your backlog changes—the nodes support decisions, iterations, and
-              launch gates so you can represent true production flow.
+              Updates arrive through your app store or package manager. Want something on the map? Tell us on the
+              Contact page.
             </p>
           </div>
         </section>
