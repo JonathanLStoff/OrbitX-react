@@ -259,6 +259,33 @@ const mediaItems = [
   },
 ];
 
+function AppReveal() {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setShown(true), { threshold: 0.25 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={`app-reveal ${shown ? 'app-reveal-shown' : ''}`}>
+      <div className="app-reveal-frame">
+        <img
+          src="/marketing/app-board.webp"
+          alt="Orbit‑X running a talent show: one cue playing, the next on standby under the GO button"
+          loading="lazy"
+          width="1920"
+          height="1080"
+        />
+      </div>
+    </div>
+  );
+}
+
 function MediaGallery({ items }) {
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState(null);
@@ -811,11 +838,8 @@ function App() {
               padding: '140px 0 160px',
             }}
           >
-            <img
-              src="/marketing/ui_hero.png"
-              alt="Orbit-X cue list with the GO button"
-              style={{ ...backgroundStyle, filter: 'blur(10px)' }}
-            />
+            <img src="/marketing/orbit-bg.webp" alt="" aria-hidden="true" style={backgroundStyle} />
+            <AppReveal />
             <div className="features-showcase">
               <h2 className="section-title">Your whole show in one cue list</h2>
               <p className="features-lede">
