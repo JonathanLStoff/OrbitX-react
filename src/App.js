@@ -1082,11 +1082,23 @@ function App() {
         <div style={containerStyle} className="container">
           {/* First Section */}
           <section style={{ ...heroSectionStyle, backgroundColor: '#000' }}>
-            <img
-              src={'https://rvcfjohfhblhvpnshzbd.supabase.co/storage/v1/object/public/orbitx-application-download/promo/orbitbgro.gif'}
-              alt="Orbit-X animated galaxy-style background representing live production data"
-              style={{ ...backgroundStyle, filter: 'blur(20px)', transform: 'scale(1.08)' }}
-            />
+            <video
+              className="hero-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster="/marketing/hero-poster.jpg"
+              aria-hidden="true"
+              style={backgroundStyle}
+            >
+              <source src="/marketing/hero-loop.webm" type="video/webm" />
+              <source
+                src="https://rvcfjohfhblhvpnshzbd.supabase.co/storage/v1/object/public/orbitx-application-download/promo/hero-loop.mp4"
+                type="video/mp4"
+              />
+            </video>
             <div style={overlayStyle} />
             <h1 className="hero-headline">Orbit‑X</h1>
             <h2 className="hero-subline">Run the sound, video and pictures for a live show from one cue list. Press GO.</h2>
