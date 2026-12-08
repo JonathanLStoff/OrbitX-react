@@ -121,25 +121,43 @@ const packageManagers = [
     id: 'apt',
     name: 'APT',
     platforms: 'Debian, Ubuntu and derivatives',
-    command: `curl -1sLf '${CLOUDSMITH}/setup.deb.sh' | sudo -E bash\nsudo apt install orbit-x`,
+    steps: [
+      { label: 'Add the Orbit‑X repository (once):', command: `curl -1sLf '${CLOUDSMITH}/setup.deb.sh' | sudo -E bash` },
+      { label: 'Install Orbit‑X:', command: 'sudo apt install orbit-x' },
+    ],
+    update: 'sudo apt update && sudo apt upgrade orbit-x',
+    remove: 'sudo apt remove orbit-x',
   },
   {
     id: 'dnf',
     name: 'DNF',
     platforms: 'Fedora, RHEL and derivatives',
-    command: `curl -1sLf '${CLOUDSMITH}/setup.rpm.sh' | sudo -E bash\nsudo dnf install orbit-x`,
+    steps: [
+      { label: 'Add the Orbit‑X repository (once):', command: `curl -1sLf '${CLOUDSMITH}/setup.rpm.sh' | sudo -E bash` },
+      { label: 'Install Orbit‑X:', command: 'sudo dnf install orbit-x' },
+    ],
+    update: 'sudo dnf upgrade orbit-x',
+    remove: 'sudo dnf remove orbit-x',
   },
   {
     id: 'winget',
     name: 'winget',
     platforms: 'Windows 10 and 11',
-    command: 'winget install 9NGFGFBSSXHF',
+    steps: [
+      {
+        label: 'In PowerShell or Command Prompt, install from the Microsoft Store source (accept the store terms the first time):',
+        command: 'winget install 9NGFGFBSSXHF',
+      },
+    ],
+    update: 'winget upgrade 9NGFGFBSSXHF',
+    remove: 'winget uninstall 9NGFGFBSSXHF',
   },
   {
     id: 'homebrew',
     name: 'Homebrew',
     platforms: 'macOS',
-    command: null,
+    steps: null,
+    fallback: 'Until the cask is published, download the macOS DMG from the Downloads page.',
   },
 ];
 
@@ -524,7 +542,7 @@ function MermaidChart({ chart }) {
   return <div ref={containerRef} className="mermaid-chart" dangerouslySetInnerHTML={{ __html: diagram }} />;
 }
 
-const VALID_TABS = ['overview', 'downloads', 'media', 'roadmap', 'contact', 'privacy'];
+const VALID_TABS = ['overview', 'downloads', 'other', 'media', 'roadmap', 'contact', 'privacy'];
 
 function initialTabFromLocation() {
   if (typeof window === 'undefined') return 'overview';
@@ -864,6 +882,58 @@ function App() {
       );
     }
 
+    if (activeTab === 'other') {
+      return (
+        <section className="downloads-section">
+          <div className="downloads-intro">
+            <button type="button" className="other-back" onClick={() => changeTab('downloads')}>
+              ← Downloads
+            </button>
+            <span className="eyebrow">Other</span>
+            <h1>Install with a package manager</h1>
+            <p>Your package manager keeps Orbit‑X up to date along with the rest of your system.</p>
+          </div>
+          <div className="packages-grid">
+            {packageManagers.map((pm) => (
+              <div key={pm.id} id={pm.id} className="package-card">
+                <div className="package-head">
+                  <h2>{pm.name}</h2>
+                  <span className="store-platforms">{pm.platforms}</span>
+                </div>
+                {pm.steps ? (
+                  <>
+                    <ol className="package-steps">
+                      {pm.steps.map((step) => (
+                        <li key={step.command}>
+                          {step.label}
+                          <pre className="package-command">
+                            <code>{step.command}</code>
+                          </pre>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="package-note">Update:</p>
+                    <pre className="package-command">
+                      <code>{pm.update}</code>
+                    </pre>
+                    <p className="package-note">Uninstall:</p>
+                    <pre className="package-command">
+                      <code>{pm.remove}</code>
+                    </pre>
+                  </>
+                ) : (
+                  <>
+                    <span className="download-badge">Coming soon</span>
+                    <p className="package-note">{pm.fallback}</p>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
     if (activeTab === 'downloads') {
       return (
         <section className="downloads-section">
@@ -904,23 +974,13 @@ function App() {
               );
             })}
           </div>
-          <div className="packages-grid">
-            {packageManagers.map((pm) => (
-              <div key={pm.id} className="package-card">
-                <div className="package-head">
-                  <h2>{pm.name}</h2>
-                  <span className="store-platforms">{pm.platforms}</span>
-                </div>
-                {pm.command ? (
-                  <pre className="package-command">
-                    <code>{pm.command}</code>
-                  </pre>
-                ) : (
-                  <span className="download-badge">Coming soon</span>
-                )}
-              </div>
-            ))}
-          </div>
+          <button type="button" className="other-link" onClick={() => changeTab('other')}>
+            <span>
+              <strong>Other ways to install</strong>
+              <span className="store-platforms">APT, DNF, winget and Homebrew, with install instructions</span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
           <div className="downloads-grid">
             {downloadsData.map((download) => (
               <article key={download.id} className="download-card">
@@ -1287,7 +1347,7 @@ function App() {
             Overview
           </button>
           <button
-            className={`nav-tab ${activeTab === 'downloads' ? 'nav-tab-active' : ''}`}
+            className={`nav-tab ${['downloads', 'other'].includes(activeTab) ? 'nav-tab-active' : ''}`}
             onClick={() => handleTabSelect('downloads')}
             type="button"
           >
