@@ -694,8 +694,6 @@ function App() {
       width: '100%',
       height: '100%',
       objectFit: 'cover',
-      filter: 'blur(10px)',
-      transition: 'filter 0.3s ease',
     }),
     []
   );
@@ -796,7 +794,7 @@ function App() {
             <img
               src={'https://rvcfjohfhblhvpnshzbd.supabase.co/storage/v1/object/public/orbitx-application-download/promo/orbitbgro.gif'}
               alt="Orbit-X animated galaxy-style background representing live production data"
-              style={{ ...backgroundStyle, filter: 'blur(20px)' }}
+              style={backgroundStyle}
             />
             <div style={overlayStyle} />
             <h1 className="hero-headline">Orbit‑X</h1>
@@ -816,7 +814,7 @@ function App() {
             <img
               src="/marketing/ui_hero.png"
               alt="Orbit-X cue list with the GO button"
-              style={{ ...backgroundStyle, filter: 'blur(10px)' }}
+              style={backgroundStyle}
             />
             <div className="features-showcase">
               <h2 className="section-title">Your whole show in one cue list</h2>
@@ -868,7 +866,7 @@ function App() {
             <img
               src="/soundb.jpeg"
               alt="Close-up of a sound board background with Orbit-X controlling FOH transitions"
-              style={{ ...backgroundStyle, filter: 'blur(10px)' }}
+              style={backgroundStyle}
             />
             <div style={{ position: 'relative', zIndex: 2 }}>
               <h2 className="section-title">Contact us with questions or comments</h2>
