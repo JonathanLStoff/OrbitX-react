@@ -814,7 +814,7 @@ function App() {
             <img
               src="/marketing/ui_hero.png"
               alt="Orbit-X cue list with the GO button"
-              style={backgroundStyle}
+              style={{ ...backgroundStyle, filter: 'blur(10px)' }}
             />
             <div className="features-showcase">
               <h2 className="section-title">Your whole show in one cue list</h2>
@@ -866,7 +866,7 @@ function App() {
             <img
               src="/soundb.jpeg"
               alt="Close-up of a sound board background with Orbit-X controlling FOH transitions"
-              style={backgroundStyle}
+              style={{ ...backgroundStyle, filter: 'blur(10px)' }}
             />
             <div style={{ position: 'relative', zIndex: 2 }}>
               <h2 className="section-title">Contact us with questions or comments</h2>
