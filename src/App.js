@@ -1,5 +1,6 @@
 import './App.css';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import mermaid from 'mermaid';
 import './FeaturesList.css';
 
@@ -258,6 +259,190 @@ const mediaItems = [
     caption: 'A picture cue holds on screen until the next GO.',
   },
 ];
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const demoCues = [
+  { name: 'Opening Hype Music', kind: 'Audio' },
+  { name: 'Stage Backdrop Video', kind: 'Video' },
+  { name: 'Applause & Spotlight', kind: 'Sound' },
+  { name: 'Stage Wash Warm Up', kind: 'Lights' },
+  { name: 'Finale Backdrop', kind: 'Picture' },
+];
+
+let audioContext;
+function goBlip() {
+  try {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioContext.currentTime;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, now);
+    osc.frequency.exponentialRampToValueAtTime(990, now + 0.09);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+    osc.connect(gain).connect(audioContext.destination);
+    osc.start(now);
+    osc.stop(now + 0.26);
+  } catch (e) {
+    audioContext = null;
+  }
+}
+
+function HeroGo() {
+  const [playing, setPlaying] = useState(-1);
+  const [presses, setPresses] = useState(0);
+  const done = playing >= demoCues.length - 1;
+  const next = done ? -1 : playing + 1;
+
+  const press = () => {
+    if (done) {
+      setPlaying(-1);
+      return;
+    }
+    goBlip();
+    setPlaying(next);
+    setPresses((n) => n + 1);
+  };
+
+  return (
+    <div className="hero-go" aria-label="Try the GO button">
+      <ol className="hero-go-list">
+        {demoCues.map((cue, index) => {
+          const state = index === playing ? 'playing' : index === next ? 'next' : index < playing ? 'done' : '';
+          return (
+            <li key={cue.name} className={`hero-go-cue ${state ? `hero-go-${state}` : ''}`}>
+              <span className="hero-go-num">{index + 1}</span>
+              <span className="hero-go-name">{cue.name}</span>
+              <span className="hero-go-kind">{state === 'playing' ? 'Playing' : state === 'next' ? 'Next' : cue.kind}</span>
+              {state === 'playing' && <span key={presses} className="hero-go-progress" aria-hidden="true" />}
+            </li>
+          );
+        })}
+      </ol>
+      <button key={presses} type="button" className={`hero-go-button ${done ? 'hero-go-reset' : ''}`} onClick={press}>
+        {done ? 'Reset show' : 'GO'}
+      </button>
+      <p className="hero-go-hint" aria-live="polite">
+        {playing < 0 ? 'Try it: press GO' : done ? 'That is the whole show.' : `Playing: ${demoCues[playing].name}`}
+      </p>
+    </div>
+  );
+}
+
+const storyImages = {
+  'cue-list': '/marketing/app-board.webp',
+  timing: '/marketing/screens/06-audio-edit-timing.png',
+  sound: '/marketing/screens/05-audio-edit-mix.png',
+  video: '/marketing/screens/09-video-edit-edit.png',
+  'every-device': '/marketing/screens/13-image-board.png',
+  'show-night': '/marketing/screens/01-audio-board.png',
+};
+
+function FeatureStory({ highlights }) {
+  const [active, setActive] = useState(0);
+  const listRef = useRef(null);
+  const imageFor = (highlight, index) => storyImages[highlight.id] || Object.values(storyImages)[index % 6];
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const middle = window.innerHeight / 2;
+      let best = 0;
+      let bestDistance = Infinity;
+      Array.from(list.children).forEach((child, index) => {
+        const box = child.getBoundingClientRect();
+        const distance = Math.abs(box.top + box.height / 2 - middle);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = index;
+        }
+      });
+      setActive(best);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <div className="story">
+      <div className="story-visual" aria-hidden="true">
+        {highlights.map((highlight, index) => (
+          <img
+            key={highlight.id}
+            src={imageFor(highlight, index)}
+            alt=""
+            loading="lazy"
+            className={index === active ? 'story-image-active' : ''}
+          />
+        ))}
+        <div className="story-counter">
+          {String(active + 1).padStart(2, '0')} / {String(highlights.length).padStart(2, '0')}
+        </div>
+      </div>
+      <div className="story-steps" ref={listRef}>
+        {highlights.map((highlight, index) => (
+          <article
+            key={highlight.id}
+            data-index={index}
+            className={`feature-detail-card story-card ${index === active ? 'story-card-active' : ''}`}
+          >
+            <img className="story-inline-image" src={imageFor(highlight, index)} alt="" loading="lazy" />
+            <h4>{highlight.title}</h4>
+            <ul>
+              {highlight.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CommandBlock({ command }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch (e) {
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="command-block">
+      <pre className="package-command">
+        <code>{command}</code>
+      </pre>
+      <button type="button" className={`command-copy ${copied ? 'command-copied' : ''}`} onClick={copy}>
+        {copied ? (
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        ) : null}
+        <span>{copied ? 'Copied' : 'Copy'}</span>
+      </button>
+    </div>
+  );
+}
 
 function AppReveal() {
   const ref = useRef(null);
@@ -554,9 +739,35 @@ function MermaidChart({ chart }) {
     };
   }, [chart]);
 
-  // Rely on Mermaid's own HTML layout for text positioning inside phase nodes
   useEffect(() => {
-    // Intentionally left blank: we no longer adjust label positions here.
+    const container = containerRef.current;
+    const svg = container?.querySelector('svg');
+    if (!svg || prefersReducedMotion()) return undefined;
+    const top = svg.getBoundingClientRect().top;
+    const height = svg.getBoundingClientRect().height || 1;
+    const delayFor = (el) => `${(((el.getBoundingClientRect().top - top) / height) * 1.6).toFixed(2)}s`;
+    svg.querySelectorAll('g.node').forEach((node) => node.style.setProperty('--d', delayFor(node)));
+    svg.querySelectorAll('path.flowchart-link').forEach((path) => {
+      path.style.setProperty('--d', delayFor(path));
+      if (!/dotted|dashed/.test(path.getAttribute('class') || '')) {
+        const length = path.getTotalLength();
+        path.style.strokeDasharray = `${length}`;
+        path.style.setProperty('--len', `${length}`);
+        path.classList.add('draw-link');
+      }
+    });
+    container.classList.add('chart-animate');
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          container.classList.add('chart-drawn');
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
   }, [diagram]);
 
   if (error) {
@@ -630,7 +841,11 @@ function App() {
     };
   }, []);
   const changeTab = (tab) => {
-    setActiveTab(tab);
+    if (document.startViewTransition && !prefersReducedMotion()) {
+      document.startViewTransition(() => flushSync(() => setActiveTab(tab)));
+    } else {
+      setActiveTab(tab);
+    }
     try {
       const nextUrl = tab === 'overview' ? '/' : `/${tab}`;
       if (window.history && window.history.pushState && window.location.pathname !== nextUrl) {
@@ -644,6 +859,44 @@ function App() {
       // ignore
     }
   };
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return undefined;
+    let current = null;
+    const reset = (el) => {
+      if (!el) return;
+      el.style.removeProperty('--rx');
+      el.style.removeProperty('--ry');
+      el.classList.remove('tilt-on');
+    };
+    const onMove = (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const el = event.target.closest?.('.tilt');
+      if (el !== current) {
+        reset(current);
+        current = el;
+      }
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      el.classList.add('tilt-on');
+      el.style.setProperty('--rx', `${(0.5 - y) * 8}deg`);
+      el.style.setProperty('--ry', `${(x - 0.5) * 10}deg`);
+      el.style.setProperty('--mx', `${x * 100}%`);
+      el.style.setProperty('--my', `${y * 100}%`);
+    };
+    const onLeave = () => {
+      reset(current);
+      current = null;
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerleave', onLeave);
+    return () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -683,7 +936,6 @@ function App() {
   const containerStyle = useMemo(
     () => ({
       backgroundColor: '#000',
-      paddingTop: `${NAV_HEIGHT/2}px`,
     }),
     []
   );
@@ -821,12 +1073,13 @@ function App() {
             <img
               src={'https://rvcfjohfhblhvpnshzbd.supabase.co/storage/v1/object/public/orbitx-application-download/promo/orbitbgro.gif'}
               alt="Orbit-X animated galaxy-style background representing live production data"
-              style={backgroundStyle}
+              style={{ ...backgroundStyle, filter: 'blur(20px)', transform: 'scale(1.08)' }}
             />
             <div style={overlayStyle} />
             <h1 className="hero-headline">Orbit‑X</h1>
             <h2 className="hero-subline">Run the sound, video and pictures for a live show from one cue list. Press GO.</h2>
             <div className="hero-meta">Free for all platforms</div>
+            <HeroGo />
           </section>
 
           {/* Second Section */}
@@ -864,24 +1117,13 @@ function App() {
                   ))}
                 </ul>
               </div>
-              <div className="feature-details">
-                <h3 className="feature-details-heading">What it does</h3>
-                <div className="feature-detail-grid">
-                  {featureHighlights.map((highlight) => (
-                    <article key={highlight.id} className="feature-detail-card">
-                      <h4>{highlight.title}</h4>
-                      <ul>
-                        {highlight.points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                    </article>
-                  ))}
-                </div>
-                <p className="feature-details-subtext">
-                  Platform notes: MIDI needs Android 10 or later. External displays depend on what the device supports.
-                </p>
-              </div>
+            </div>
+            <div className="feature-details story-wrap">
+              <h3 className="feature-details-heading">What it does</h3>
+              <FeatureStory highlights={featureHighlights} />
+              <p className="feature-details-subtext">
+                Platform notes: MIDI needs Android 10 or later. External displays depend on what the device supports.
+              </p>
             </div>
           </section>
 
@@ -918,7 +1160,7 @@ function App() {
           </div>
           <div className="packages-grid">
             {packageManagers.map((pm) => (
-              <div key={pm.id} id={pm.id} className="package-card">
+              <div key={pm.id} id={pm.id} className="package-card tilt">
                 <div className="package-head">
                   <h2>{pm.name}</h2>
                   <span className="store-platforms">{pm.platforms}</span>
@@ -929,20 +1171,14 @@ function App() {
                       {pm.steps.map((step) => (
                         <li key={step.command}>
                           {step.label}
-                          <pre className="package-command">
-                            <code>{step.command}</code>
-                          </pre>
+                          <CommandBlock command={step.command} />
                         </li>
                       ))}
                     </ol>
                     <p className="package-note">Update:</p>
-                    <pre className="package-command">
-                      <code>{pm.update}</code>
-                    </pre>
+                    <CommandBlock command={pm.update} />
                     <p className="package-note">Uninstall:</p>
-                    <pre className="package-command">
-                      <code>{pm.remove}</code>
-                    </pre>
+                    <CommandBlock command={pm.remove} />
                   </>
                 ) : (
                   <>
@@ -978,7 +1214,7 @@ function App() {
                 />
               );
               return (
-                <div key={store.id} className="store-tile">
+                <div key={store.id} className="store-tile tilt">
                   {store.href ? (
                     <a href={store.href} target="_blank" rel="noreferrer">
                       {badge}
@@ -997,7 +1233,7 @@ function App() {
               );
             })}
           </div>
-          <button type="button" className="other-link" onClick={() => changeTab('other')}>
+          <button type="button" className="other-link tilt" onClick={() => changeTab('other')}>
             <span>
               <strong>Other ways to install</strong>
               <span className="store-platforms">APT, DNF, winget and Homebrew, with install instructions</span>
@@ -1006,7 +1242,7 @@ function App() {
           </button>
           <div className="downloads-grid">
             {downloadsData.map((download) => (
-              <article key={download.id} className="download-card">
+              <article key={download.id} className="download-card tilt">
                 <div className="download-header">
                   {platformIcons[download.icon]}
                   <div>
