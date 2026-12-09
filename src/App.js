@@ -280,26 +280,49 @@ function goBlip() {
 
 const RIFT_TONES = ['#0f0f11', '#161618', '#222124', '#070709', '#161618', '#0f0f11'];
 const RIFT_SPARKS = ['#b17eff', '#28d0d0', '#62d286'];
+const RIFT_ALPHA_STEPS = 8;
+const RIFT_SLOW_FRAME = 50;
+const RIFT_SLOW_LIMIT = 4;
 
 function HeroRift({ sizeFrom }) {
-  const canvasRef = useRef(null);
+  const stillRef = useRef(null);
+  const flyRef = useRef(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const host = canvas?.parentElement;
-    if (!canvas || !host || prefersReducedMotion()) return undefined;
-    const ctx = canvas.getContext('2d');
+    const still = stillRef.current;
+    const flying = flyRef.current;
+    const host = still?.parentElement;
+    if (!still || !flying || !host || prefersReducedMotion()) return undefined;
+    const stillCtx = still.getContext('2d');
+    const flyCtx = flying.getContext('2d');
     let frame = 0;
+    let fadeTimer = 0;
     let gone = false;
+
+    const clear = () => {
+      stillCtx.clearRect(0, 0, still.width, still.height);
+      flyCtx.clearRect(0, 0, flying.width, flying.height);
+    };
+
+    const fadeOut = () => {
+      still.classList.add('hero-rift-fade');
+      flying.classList.add('hero-rift-fade');
+      fadeTimer = window.setTimeout(clear, 300);
+    };
 
     const run = () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(fadeTimer);
+      still.classList.remove('hero-rift-fade');
+      flying.classList.remove('hero-rift-fade');
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = host.clientWidth;
       const height = host.clientHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const [canvas, ctx] of [[still, stillCtx], [flying, flyCtx]]) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
       const meta = document.querySelector(sizeFrom);
       const fontSize = meta ? parseFloat(getComputedStyle(meta).fontSize) : 14;
       const size = Math.max(8, Math.round(fontSize * 0.74));
@@ -334,44 +357,84 @@ function HeroRift({ sizeFrom }) {
           });
         }
       }
+      cells.sort((a, b) => a.start - b.start);
       const fly = 650;
       const flash = 70;
-      const end = Math.max(...cells.map((cell) => cell.start)) + fly;
+      const end = cells[cells.length - 1].start + fly;
+
+      const stillPaths = new Map();
+      for (const cell of cells) {
+        const color = cell.spark || cell.tone;
+        if (!stillPaths.has(color)) stillPaths.set(color, new Path2D());
+        stillPaths.get(color).rect(cell.x, cell.y, size, size);
+      }
+      for (const [color, path] of stillPaths) {
+        stillCtx.fillStyle = color;
+        stillCtx.fill(path);
+      }
+
+      let left = 0;
+      let done = 0;
+      let slow = 0;
       const began = performance.now();
+      let last = began;
 
       const draw = (now) => {
+        slow = now - last > RIFT_SLOW_FRAME ? slow + 1 : 0;
+        last = now;
+        if (slow >= RIFT_SLOW_LIMIT) {
+          fadeOut();
+          return;
+        }
         const t = now - began;
-        ctx.clearRect(0, 0, width, height);
-        for (const cell of cells) {
-          const local = t - cell.start;
-          if (local >= fly) continue;
-          if (local < -flash) {
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = cell.spark || cell.tone;
-            ctx.fillRect(cell.x, cell.y, size, size);
-            continue;
+        while (left < cells.length && t >= cells[left].start - flash) {
+          stillCtx.clearRect(cells[left].x, cells[left].y, size, size);
+          left += 1;
+        }
+        while (done < left && t >= cells[done].start + fly) done += 1;
+        flyCtx.clearRect(0, 0, width, height);
+        const paths = new Map();
+        const pathFor = (color, level) => {
+          const key = `${color}${level}`;
+          let entry = paths.get(key);
+          if (!entry) {
+            entry = { color, level, path: new Path2D() };
+            paths.set(key, entry);
           }
+          return entry.path;
+        };
+        for (let i = done; i < left; i += 1) {
+          const cell = cells[i];
+          const local = t - cell.start;
           if (local < 0) {
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = cell.edge;
-            ctx.fillRect(cell.x, cell.y, size, size);
+            pathFor(cell.edge, RIFT_ALPHA_STEPS).rect(cell.x, cell.y, size, size);
             continue;
           }
           const k = local / fly;
+          const level = Math.round((1 - k) * RIFT_ALPHA_STEPS);
+          if (level === 0) continue;
           const ease = k * k;
-          const scale = 1 - ease;
-          const half = (size * scale) / 2;
-          ctx.save();
-          ctx.globalAlpha = 1 - k;
-          ctx.translate(cell.x + size / 2 + cell.dir * cell.push * ease, cell.y + size / 2 + 90 * ease);
-          ctx.rotate(cell.spin * ease);
-          ctx.fillStyle = k < 0.1 ? cell.edge : cell.tone;
-          ctx.fillRect(-half, -half, half * 2, half * 2);
-          ctx.restore();
+          const half = (size * (1 - ease)) / 2;
+          const mx = cell.x + size / 2 + cell.dir * cell.push * ease;
+          const my = cell.y + size / 2 + 90 * ease;
+          const angle = cell.spin * ease;
+          const ux = Math.cos(angle) * half;
+          const uy = Math.sin(angle) * half;
+          const path = pathFor(k < 0.1 ? cell.edge : cell.tone, level);
+          path.moveTo(mx - ux + uy, my - uy - ux);
+          path.lineTo(mx + ux + uy, my + uy - ux);
+          path.lineTo(mx + ux - uy, my + uy + ux);
+          path.lineTo(mx - ux - uy, my - uy + ux);
+          path.closePath();
         }
-        ctx.globalAlpha = 1;
+        for (const { color, level, path } of paths.values()) {
+          flyCtx.globalAlpha = level / RIFT_ALPHA_STEPS;
+          flyCtx.fillStyle = color;
+          flyCtx.fill(path);
+        }
+        flyCtx.globalAlpha = 1;
         if (t < end) frame = requestAnimationFrame(draw);
-        else ctx.clearRect(0, 0, width, height);
+        else clear();
       };
       frame = requestAnimationFrame(draw);
     };
@@ -382,7 +445,7 @@ function HeroRift({ sizeFrom }) {
         if (!entry.isIntersecting) {
           gone = true;
           cancelAnimationFrame(frame);
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          clear();
         } else if (gone) {
           gone = false;
           run();
@@ -394,10 +457,16 @@ function HeroRift({ sizeFrom }) {
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      window.clearTimeout(fadeTimer);
     };
   }, [sizeFrom]);
 
-  return <canvas ref={canvasRef} className="hero-rift" aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={stillRef} className="hero-rift" aria-hidden="true" />
+      <canvas ref={flyRef} className="hero-rift" aria-hidden="true" />
+    </>
+  );
 }
 
 function HeroGo() {
