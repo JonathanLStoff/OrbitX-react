@@ -585,41 +585,48 @@ function MediaGallery({ items }) {
 
 const roadmapFlowChart = `
 flowchart TD
-  phase1([Phase 1 • Systems Foundation ✓ Done])
-  release([Released • Orbit‑X 2.0 on the stores])
-  phase2([Phase 2 • Multimedia & MIDI • Nearly done])
-  phase3([Phase 3 • Ease of Use & Advanced Features • In progress])
+  done([Foundation<br/>✓ Done])
+  release([Released ✓<br/>Orbit‑X 2.0])
+  now([Now<br/>Phones, polish, effects])
+  next([Next<br/>Lights, tempo, remotes])
+  later([Later<br/>Lyrics, show day, sound])
 
-  phase1 -.-> p1_item1[Per-action visual customization: color and styling]
-  p1_item1 -.-> p1_item2[Integrated EQ and mixer]
-  p1_item2 -.-> p1_item3[Gain control automation]
-  p1_item3 -.-> p1_item4[File-based streaming]
-  p1_item4 -.-> p1_item5[Context menu — right-click actions]
-  p1_item5 -.-> p1_item6[Advanced focus settings]
-  p1_item6 -.-> p1_item7[Multi-selection and batch actions]
-  p1_item7 -.-> p1_item8[Built-in updater]
+  done -.-> d1[One cue list<br/>and a GO button]
+  d1 -.-> d2[Sound, video and<br/>pictures in one show]
+  d2 -.-> d3[Built-in mixer,<br/>EQ and fades]
+  d3 -.-> d4[Your favorite<br/>audio plugins]
+  d4 -.-> d5[Autosave<br/>and backups]
 
-  phase1 --> release
-  release -.-> r_item1[Windows, macOS, Linux, Android, iPhone and iPad]
-  r_item1 -.-> r_item2[Microsoft Store, Google Play, APT, DNF and winget]
+  done --> release
+  release -.-> r1[Windows, Mac, Linux,<br/>Android, iPhone, iPad]
+  r1 -.-> r2[In the app stores and<br/>package managers]
 
-  release --> phase2
-  phase2 -.-> p2_item1[Custom MIDI signal routing]
-  p2_item1 -.-> p2_item2[VST and AU plugin hosting]
-  p2_item2 -.-> p2_item3[Video playback and timeline support]
-  p2_item3 -.-> p2_item4[DMX lighting control]
-  p2_item4 -.-> p2_item5[Image assets and projection support]
-  p2_item5 -.-> p2_item6[Group management for assets and actions]
-  p2_item6 -.-> p2_item7[Scheduled triggers and plugin framework]
+  release --> now
+  now -.-> n1[Video and pictures on<br/>a phone or tablet screen]
+  n1 -.-> n2[A smoother editor<br/>with undo]
+  n2 -.-> n3[More looks and effects<br/>for video and pictures]
+  n3 -.-> n4[Ducking, crossfades<br/>and a compressor]
+  n4 -.-> n5[Bring in shows from<br/>other apps]
+  n5 -.-> n6[Shrink big shows<br/>with one click]
 
-  phase2 --> phase3
-  phase3 -.-> p3_item1[Show Mode — focus and edit lock]
-  p3_item1 -.-> p3_item2[Custom thumbnails for media]
-  p3_item2 -.-> p3_item3[Integrated video and image editor]
-  p3_item3 -.-> p3_item4[DMX programming editor]
+  now --> next
+  next -.-> x1[Stage lights: colors,<br/>scenes and chases]
+  x1 -.-> x2[A shared tempo<br/>with a click track]
+  x2 -.-> x3[Learn any MIDI<br/>button or knob]
+  x3 -.-> x4[Your phone as a remote<br/>or a second screen]
+  x4 -.-> x5[Stream Deck and other<br/>show controllers]
+  x5 -.-> x6[Record and live<br/>stream your show]
 
-  class phase1,release doneCard;
-  class phase2,phase3 phaseCard;
+  next --> later
+  later -.-> l1[Song library<br/>and lyric slides]
+  l1 -.-> l2[Bring in songs from<br/>worship tools]
+  l2 -.-> l3[Pre-show checks<br/>and show reports]
+  l3 -.-> l4[A backup computer<br/>that takes over]
+  l4 -.-> l5[Surround sound and<br/>smart mic mixing]
+  l5 -.-> l6[Send feedback<br/>from the app]
+
+  class done,release doneCard;
+  class now,next,later phaseCard;
   classDef phaseCard fill:#060c1f,stroke:#8C00FF,stroke-width:2px,color:#f7fbff;
   classDef doneCard fill:#06170e,stroke:#22C55E,stroke-width:2px,color:#f7fbff;
 `;
@@ -637,6 +644,9 @@ function MermaidChart({ chart }) {
 
     const renderDiagram = async () => {
       try {
+        await Promise.all([document.fonts.load('13px "Space Grotesk"'), document.fonts.load('600 13px "Space Grotesk"')]).catch(() => {});
+        await document.fonts.ready;
+        if (!isMounted) return;
         const { svg } = await mermaid.render(chartIdRef.current, chart);
         if (isMounted) {
           // Parse the SVG and increase the rect height for phase nodes to avoid label clipping
@@ -645,6 +655,14 @@ function MermaidChart({ chart }) {
             const doc = parser.parseFromString(svg, 'image/svg+xml');
             const phaseGroups = doc.querySelectorAll('g.phaseCard, g.doneCard');
             phaseGroups.forEach((g) => {
+              g.querySelectorAll('rect, foreignObject').forEach((box) => {
+                const w = parseFloat(box.getAttribute('width') || '0');
+                const x = parseFloat(box.getAttribute('x') || '0');
+                if (w > 0) {
+                  box.setAttribute('width', String(Math.round(w * 1.45)));
+                  box.setAttribute('x', String(Math.round(x - (w * 0.45) / 2)));
+                }
+              });
               const rect = g.querySelector('rect');
               if (rect) {
                 const origH = parseFloat(rect.getAttribute('height') || '0');
@@ -1383,8 +1401,9 @@ function App() {
             <span className="eyebrow">Roadmap</span>
             <h1>Orbit‑X release map</h1>
             <p>
-              Orbit‑X 2.0 is out on every platform. Phase 2 (multimedia and MIDI) is nearly done, and work on
-              Phase 3 (ease of use and advanced features) runs alongside it.
+              Orbit‑X 2.0 is out on every platform. Right now we are making phones and tablets better, polishing
+              the editor and adding effects. Lights, music timing and remote control come next, then lyrics and
+              show-day tools.
             </p>
             <MermaidChart chart={roadmapFlowChart} />
             <p className="roadmap-note">
