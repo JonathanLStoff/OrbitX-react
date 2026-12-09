@@ -619,7 +619,7 @@ flowchart TD
 
   next --> later
   later -.-> l1[Song library<br/>and lyric slides]
-  l1 -.-> l2[Bring in songs from<br/>worship tools]
+  l1 -.-> l2[Bring in songs from<br/>slide tools]
   l2 -.-> l3[Pre-show checks<br/>and show reports]
   l3 -.-> l4[A backup computer<br/>that takes over]
   l4 -.-> l5[Surround sound and<br/>smart mic mixing]
