@@ -1,34 +1,8 @@
 import './App.css';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import mermaid from 'mermaid';
 import './FeaturesList.css';
 
-mermaid.initialize({
-  startOnLoad: false,
-  securityLevel: 'loose',
-  theme: 'dark',
-  fontFamily: '"Space Grotesk", "Inter", "Segoe UI", sans-serif',
-  themeVariables: {
-    primaryColor: '#07142b',
-    primaryBorderColor: '#8ec5ff',
-    primaryTextColor: '#f7fbff',
-    lineColor: '#5ad8ff',
-    secondaryColor: '#101a3a',
-    tertiaryColor: '#0f1c3c',
-    noteBkgColor: '#152445',
-    noteTextColor: '#e4f0ff',
-  },
-  flowchart: {
-    useMaxWidth: true,
-    htmlLabels: true,
-    padding: 16,
-    diagramPadding: 24,
-    nodeSpacing: 66,
-    rankSpacing: 48,
-    fontSize: '13px',
-  },
-});
 
 const downloadsData = [
   {
@@ -583,250 +557,124 @@ function MediaGallery({ items }) {
   );
 }
 
-const roadmapFlowChart = `
-flowchart TD
-  done([Foundation<br/>✓ Done])
-  release([Released ✓<br/>Orbit‑X 2.0])
-  now([Now<br/>Phones, polish, effects])
-  next([Next<br/>Lights, tempo, remotes])
-  later([Later<br/>Lyrics, show day, sound])
+const roadmapStages = [
+  {
+    id: 'foundation',
+    status: 'done',
+    label: 'Done',
+    title: 'Foundation',
+    items: [
+      'One cue list and a GO button',
+      'Sound, video and pictures in one show',
+      'Built-in mixer, EQ and fades',
+      'Your favorite audio plugins',
+      'Autosave and backups',
+    ],
+  },
+  {
+    id: 'release',
+    status: 'done',
+    label: 'Released',
+    title: 'Orbit‑X 2.0',
+    items: ['Windows, Mac, Linux, Android, iPhone and iPad', 'In the app stores and package managers'],
+  },
+  {
+    id: 'now',
+    status: 'now',
+    label: 'Now',
+    title: 'Phones, polish and effects',
+    items: [
+      'Video and pictures on a phone or tablet screen',
+      'A smoother editor with undo',
+      'More looks and effects for video and pictures',
+      'Ducking, crossfades and a compressor',
+      'Bring in shows from other apps',
+      'Shrink big shows with one click',
+    ],
+  },
+  {
+    id: 'next',
+    status: 'next',
+    label: 'Next',
+    title: 'Lights, tempo and remotes',
+    items: [
+      'Stage lights: colors, scenes and chases',
+      'A shared tempo with a click track',
+      'Learn any MIDI button or knob',
+      'Your phone as a remote or a second screen',
+      'Stream Deck and other show controllers',
+      'Record and live stream your show',
+    ],
+  },
+  {
+    id: 'later',
+    status: 'later',
+    label: 'Later',
+    title: 'Lyrics, show day and sound',
+    items: [
+      'Song library and lyric slides',
+      'Bring in songs from slide tools',
+      'Pre-show checks and show reports',
+      'A backup computer that takes over',
+      'Surround sound and smart mic mixing',
+      'Send feedback from the app',
+    ],
+  },
+];
 
-  done -.-> d1[One cue list<br/>and a GO button]
-  d1 -.-> d2[Sound, video and<br/>pictures in one show]
-  d2 -.-> d3[Built-in mixer,<br/>EQ and fades]
-  d3 -.-> d4[Your favorite<br/>audio plugins]
-  d4 -.-> d5[Autosave<br/>and backups]
-
-  done --> release
-  release -.-> r1[Windows, Mac, Linux,<br/>Android, iPhone, iPad]
-  r1 -.-> r2[In the app stores and<br/>package managers]
-
-  release --> now
-  now -.-> n1[Video and pictures on<br/>a phone or tablet screen]
-  n1 -.-> n2[A smoother editor<br/>with undo]
-  n2 -.-> n3[More looks and effects<br/>for video and pictures]
-  n3 -.-> n4[Ducking, crossfades<br/>and a compressor]
-  n4 -.-> n5[Bring in shows from<br/>other apps]
-  n5 -.-> n6[Shrink big shows<br/>with one click]
-
-  now --> next
-  next -.-> x1[Stage lights: colors,<br/>scenes and chases]
-  x1 -.-> x2[A shared tempo<br/>with a click track]
-  x2 -.-> x3[Learn any MIDI<br/>button or knob]
-  x3 -.-> x4[Your phone as a remote<br/>or a second screen]
-  x4 -.-> x5[Stream Deck and other<br/>show controllers]
-  x5 -.-> x6[Record and live<br/>stream your show]
-
-  next --> later
-  later -.-> l1[Song library<br/>and lyric slides]
-  l1 -.-> l2[Bring in songs from<br/>slide tools]
-  l2 -.-> l3[Pre-show checks<br/>and show reports]
-  l3 -.-> l4[A backup computer<br/>that takes over]
-  l4 -.-> l5[Surround sound and<br/>smart mic mixing]
-  l5 -.-> l6[Send feedback<br/>from the app]
-
-  class done,release doneCard;
-  class now,next,later phaseCard;
-  classDef phaseCard fill:#060c1f,stroke:#8C00FF,stroke-width:2px,color:#f7fbff;
-  classDef doneCard fill:#06170e,stroke:#22C55E,stroke-width:2px,color:#f7fbff;
-`;
-
-const NAV_HEIGHT = 96;
-
-function MermaidChart({ chart }) {
-  const [diagram, setDiagram] = useState('');
-  const [error, setError] = useState('');
-  const chartIdRef = useRef(`mermaid-${Math.random().toString(36).slice(2, 10)}`);
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const renderDiagram = async () => {
-      try {
-        await Promise.all([document.fonts.load('13px "Space Grotesk"'), document.fonts.load('600 13px "Space Grotesk"')]).catch(() => {});
-        await document.fonts.ready;
-        if (!isMounted) return;
-        const { svg } = await mermaid.render(chartIdRef.current, chart);
-        if (isMounted) {
-          // Parse the SVG and increase the rect height for phase nodes to avoid label clipping
-          try {
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(svg, 'image/svg+xml');
-            const phaseGroups = doc.querySelectorAll('g.phaseCard, g.doneCard');
-            phaseGroups.forEach((g) => {
-              g.querySelectorAll('rect, foreignObject').forEach((box) => {
-                const w = parseFloat(box.getAttribute('width') || '0');
-                const x = parseFloat(box.getAttribute('x') || '0');
-                if (w > 0) {
-                  box.setAttribute('width', String(Math.round(w * 1.45)));
-                  box.setAttribute('x', String(Math.round(x - (w * 0.45) / 2)));
-                }
-              });
-              const rect = g.querySelector('rect');
-              if (rect) {
-                const origH = parseFloat(rect.getAttribute('height') || '0');
-                const origY = parseFloat(rect.getAttribute('y') || '0');
-                if (origH > 0) {
-                  const newH = Math.round(origH * 2);
-                  const newY = origY - (newH - origH) / 2;
-                  rect.setAttribute('height', String(newH));
-                  rect.setAttribute('y', String(newY));
-                }
-              }
-              // adjust other rects inside child label containers (sometimes separate in Mermaid output)
-              const labelContainers = g.querySelectorAll('[class*="label-container"] rect');
-              labelContainers.forEach((labelRect) => {
-                const origH2 = parseFloat(labelRect.getAttribute('height') || '0');
-                const origY2 = parseFloat(labelRect.getAttribute('y') || '0');
-                if (origH2 > 0) {
-                  const newH2 = Math.round(origH2 * 2);
-                  const newY2 = origY2 - (newH2 - origH2) / 2;
-                  labelRect.setAttribute('height', String(newH2));
-                  labelRect.setAttribute('y', String(newY2));
-                }
-              });
-              // adjust foreignObject heights when htmlLabels: true
-              const foreignObjects = g.querySelectorAll('foreignObject');
-              foreignObjects.forEach((fo) => {
-                const origHf = parseFloat(fo.getAttribute('height') || '0');
-                const origYf = parseFloat(fo.getAttribute('y') || '0');
-                if (origHf > 0) {
-                  const newHf = Math.round(origHf * 2);
-                  // center the foreignObject inside the rect rather than keep the negative y
-                  let bestY = origYf - (newHf - origHf) / 2;
-                  try {
-                    const rectYAttr = rect.getAttribute('y');
-                    const rectHAttr = rect.getAttribute('height');
-                    if (rectYAttr != null && rectHAttr != null) {
-                      const rectYVal = parseFloat(rectYAttr || '0');
-                      const rectHVal = parseFloat(rectHAttr || '0');
-                      const centeredY = rectYVal + (rectHVal - newHf) / 2;
-                      if (Number.isFinite(centeredY)) bestY = centeredY;
-                    }
-                  } catch (e) {
-                    // fallback to previous behavior
-                  }
-                  fo.setAttribute('height', String(newHf));
-                  fo.setAttribute('y', String(Math.round(bestY)));
-                }
-                // ensure inner HTML elements in foreignObject don't clip
-                try {
-                  const inner = fo.querySelector('div, span');
-                  if (inner) {
-                    // Use flexbox so inner paragraphs are centered vertically/horizontally
-                    inner.style.display = 'flex';
-                    inner.style.flexDirection = 'column';
-                    inner.style.justifyContent = 'center';
-                    inner.style.alignItems = 'center';
-                    inner.style.whiteSpace = 'pre-wrap';
-                    inner.style.overflow = 'visible';
-                    inner.style.lineHeight = '1.15em';
-                    inner.style.padding = '6px 8px 4px 8px';
-                    inner.style.margin = '0';
-                    // remove default p margins inside label HTML which push content vertically
-                    const p = inner.querySelector('p');
-                    if (p) p.style.margin = '0';
-                    // also ensure span elements don't add extra top/bottom margins
-                    const spans = inner.querySelectorAll('span, .nodeLabel');
-                    spans.forEach((s) => { s.style.margin = '0'; s.style.padding = '0'; });
-                  }
-                } catch (e) {
-                  // ignore if cross-origin or parsing fails
-                }
-              });
-              // ensure label containers are visible (no clipping)
-              const labelGroups = g.querySelectorAll('g[class*="label-container"], g[class*="label"]');
-              labelGroups.forEach((lg) => {
-                // remove overflow clipping if present
-                lg.removeAttribute('clip-path');
-                lg.setAttribute('overflow', 'visible');
-                // Normalize translate Y component to 0 so labels are not shifted vertically
-                try {
-                  const tf = lg.getAttribute('transform') || '';
-                  if (tf && tf.indexOf('translate(') >= 0) {
-                    const newTf = tf.replace(/translate\(\s*([-\d.]+)[\s,]+([-\d.]+)\s*\)/, 'translate($1, 0)');
-                    lg.setAttribute('transform', newTf);
-                  }
-                } catch (e) {
-                  // ignore
-                }
-              });
-              // remove clip paths or mask references at group level to avoid label clipping
-              const clipChildren = g.querySelectorAll('[clip-path], [mask]');
-              clipChildren.forEach((el) => {
-                el.removeAttribute('clip-path');
-                el.removeAttribute('mask');
-              });
-            });
-
-            const serializer = new XMLSerializer();
-            const fixedSvg = serializer.serializeToString(doc);
-            setDiagram(fixedSvg);
-          } catch (errInner) {
-            // If altering the svg fails, fall back to the original svg string
-            // eslint-disable-next-line no-console
-            console.warn('SVG post-processing failed', errInner);
-            setDiagram(svg);
-          }
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError('Unable to render the roadmap chart right now.');
-        }
-        // eslint-disable-next-line no-console
-        console.error('Mermaid render error', err);
-      }
-    };
-
-    renderDiagram();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [chart]);
+function Roadmap() {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const container = containerRef.current;
-    const svg = container?.querySelector('svg');
-    if (!svg || prefersReducedMotion()) return undefined;
-    const top = svg.getBoundingClientRect().top;
-    const height = svg.getBoundingClientRect().height || 1;
-    const delayFor = (el) => `${(((el.getBoundingClientRect().top - top) / height) * 1.6).toFixed(2)}s`;
-    svg.querySelectorAll('g.node').forEach((node) => node.style.setProperty('--d', delayFor(node)));
-    svg.querySelectorAll('path.flowchart-link').forEach((path) => {
-      path.style.setProperty('--d', delayFor(path));
-      if (!/dotted|dashed/.test(path.getAttribute('class') || '')) {
-        const length = path.getTotalLength();
-        path.style.strokeDasharray = `${length}`;
-        path.style.setProperty('--len', `${length}`);
-        path.classList.add('draw-link');
-      }
-    });
-    container.classList.add('chart-animate');
+    const node = ref.current;
+    if (!node) return undefined;
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      setShown(true);
+      return undefined;
+    }
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          container.classList.add('chart-drawn');
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShown(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.15 }
     );
-    observer.observe(container);
+    observer.observe(node);
     return () => observer.disconnect();
-  }, [diagram]);
+  }, []);
 
-  if (error) {
-    return <div className="mermaid-chart mermaid-chart-error" ref={containerRef}>{error}</div>;
-  }
-
-  if (!diagram) {
-    return <div className="mermaid-chart mermaid-chart-loading" ref={containerRef}>Rendering flow chart…</div>;
-  }
-
-  return <div ref={containerRef} className="mermaid-chart" dangerouslySetInnerHTML={{ __html: diagram }} />;
+  return (
+    <div ref={ref} className={`roadmap ${shown ? 'roadmap-shown' : ''}`}>
+      <ol className="roadmap-rail" aria-hidden="true">
+        {roadmapStages.map((stage, index) => (
+          <li key={stage.id} className={`roadmap-stop roadmap-${stage.status}`} style={{ '--i': index }}>
+            <span className="roadmap-dot" />
+            <span className="roadmap-stop-label">{stage.label}</span>
+          </li>
+        ))}
+      </ol>
+      <ol className="roadmap-stages">
+        {roadmapStages.map((stage, index) => (
+          <li key={stage.id} className={`roadmap-card roadmap-${stage.status}`} style={{ '--i': index }}>
+            <span className="roadmap-chip">{stage.label}</span>
+            <h2>{stage.title}</h2>
+            <ul>
+              {stage.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
 }
+
+
+const NAV_HEIGHT = 96;
 
 const VALID_TABS = ['overview', 'downloads', 'other', 'media', 'roadmap', 'contact', 'privacy'];
 
@@ -1405,7 +1253,7 @@ function App() {
               the editor and adding effects. Lights, music timing and remote control come next, then lyrics and
               show-day tools.
             </p>
-            <MermaidChart chart={roadmapFlowChart} />
+            <Roadmap />
             <p className="roadmap-note">
               Updates arrive through your app store or package manager. Want something on the map? Tell us on the
               Contact page.
