@@ -278,6 +278,128 @@ function goBlip() {
   }
 }
 
+const RIFT_TONES = ['#0f0f11', '#161618', '#222124', '#070709', '#161618', '#0f0f11'];
+const RIFT_SPARKS = ['#b17eff', '#28d0d0', '#62d286'];
+
+function HeroRift({ sizeFrom }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const host = canvas?.parentElement;
+    if (!canvas || !host || prefersReducedMotion()) return undefined;
+    const ctx = canvas.getContext('2d');
+    let frame = 0;
+    let gone = false;
+
+    const run = () => {
+      cancelAnimationFrame(frame);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = host.clientWidth;
+      const height = host.clientHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const meta = document.querySelector(sizeFrom);
+      const fontSize = meta ? parseFloat(getComputedStyle(meta).fontSize) : 14;
+      const size = Math.max(8, Math.round(fontSize * 0.74));
+      const step = size + 1;
+      const cols = Math.ceil(width / step) + 1;
+      const rows = Math.ceil(height / step) + 1;
+      const cx = width / 2;
+      const cy = height / 2;
+      const jag = [];
+      let drift = 0;
+      for (let r = 0; r < rows; r += 1) {
+        drift = Math.max(-6, Math.min(6, drift + (Math.random() - 0.5) * 3));
+        jag.push(drift * step);
+      }
+      const cells = [];
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const x = c * step;
+          const y = r * step;
+          const across = Math.abs(x + size / 2 - (cx + jag[r])) / (width / 2);
+          const along = Math.abs(y - cy) / height;
+          cells.push({
+            x,
+            y,
+            dir: x + size / 2 < cx + jag[r] ? -1 : 1,
+            start: along * 420 + across * 1100 + Math.random() * 120,
+            spin: (Math.random() - 0.5) * 6,
+            push: 30 + Math.random() * 70,
+            tone: RIFT_TONES[Math.floor(Math.random() * RIFT_TONES.length)],
+            spark: Math.random() < 0.01 ? RIFT_SPARKS[Math.floor(Math.random() * RIFT_SPARKS.length)] : null,
+            edge: Math.random() < 0.7 ? '#b17eff' : '#28d0d0',
+          });
+        }
+      }
+      const fly = 650;
+      const flash = 70;
+      const end = Math.max(...cells.map((cell) => cell.start)) + fly;
+      const began = performance.now();
+
+      const draw = (now) => {
+        const t = now - began;
+        ctx.clearRect(0, 0, width, height);
+        for (const cell of cells) {
+          const local = t - cell.start;
+          if (local >= fly) continue;
+          if (local < -flash) {
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = cell.spark || cell.tone;
+            ctx.fillRect(cell.x, cell.y, size, size);
+            continue;
+          }
+          if (local < 0) {
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = cell.edge;
+            ctx.fillRect(cell.x, cell.y, size, size);
+            continue;
+          }
+          const k = local / fly;
+          const ease = k * k;
+          const scale = 1 - ease;
+          const half = (size * scale) / 2;
+          ctx.save();
+          ctx.globalAlpha = 1 - k;
+          ctx.translate(cell.x + size / 2 + cell.dir * cell.push * ease, cell.y + size / 2 + 90 * ease);
+          ctx.rotate(cell.spin * ease);
+          ctx.fillStyle = k < 0.1 ? cell.edge : cell.tone;
+          ctx.fillRect(-half, -half, half * 2, half * 2);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        if (t < end) frame = requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, width, height);
+      };
+      frame = requestAnimationFrame(draw);
+    };
+
+    run();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          gone = true;
+          cancelAnimationFrame(frame);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        } else if (gone) {
+          gone = false;
+          run();
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(host);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [sizeFrom]);
+
+  return <canvas ref={canvasRef} className="hero-rift" aria-hidden="true" />;
+}
+
 function HeroGo() {
   const [playing, setPlaying] = useState(-1);
   const [presses, setPresses] = useState(0);
@@ -1009,6 +1131,7 @@ function App() {
               />
             </video>
             <div style={overlayStyle} />
+            <HeroRift sizeFrom=".hero-meta" />
             <h1 className="hero-headline liquid-metal">Orbit‑X</h1>
             <h2 className="hero-subline">Run the sound, video and pictures for a live show from one cue list. Press GO.</h2>
             <div className="hero-meta">Free for all platforms</div>
