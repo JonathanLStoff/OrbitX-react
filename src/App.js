@@ -468,25 +468,28 @@ function AppReveal() {
 function MediaGallery({ items }) {
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState(null);
-  const trackRef = useRef(null);
+  const dragRef = useRef(null);
   const count = items.length;
 
-  const go = (index) => {
-    const next = (index + count) % count;
-    setCurrent(next);
-    trackRef.current?.children[next]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-  };
+  const go = (index) => setCurrent(Math.max(0, Math.min(count - 1, index)));
 
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && setCurrent(Number(entry.target.dataset.index))),
-      { root: track, threshold: 0.6 },
-    );
-    Array.from(track.children).forEach((child) => observer.observe(child));
-    return () => observer.disconnect();
-  }, []);
+  const onPointerDown = (event) => {
+    dragRef.current = { x: event.clientX, moved: false };
+  };
+  const onPointerUp = (event) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (!drag) return;
+    const dx = event.clientX - drag.x;
+    if (Math.abs(dx) > 40) {
+      drag.moved = true;
+      go(current + (dx < 0 ? 1 : -1));
+    }
+  };
+  const onKeyDown = (event) => {
+    if (event.key === 'ArrowRight') go(current + 1);
+    if (event.key === 'ArrowLeft') go(current - 1);
+  };
 
   useEffect(() => {
     if (open === null) return undefined;
@@ -501,30 +504,47 @@ function MediaGallery({ items }) {
 
   return (
     <div className="gallery">
-      <div className="gallery-track" ref={trackRef}>
-        {items.map((item, index) => (
-          <figure
-            key={item.id}
-            data-index={index}
-            className={`gallery-slide ${index === current ? 'gallery-slide-current' : ''}`}
-          >
-            <button type="button" className="gallery-image" onClick={() => (index === current ? setOpen(index) : go(index))}
-              aria-label={index === current ? `Enlarge: ${item.alt}` : `Show: ${item.alt}`}>
+      <div
+        className="coverflow"
+        tabIndex={0}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Orbit-X screenshots"
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (dragRef.current = null)}
+      >
+        {items.map((item, index) => {
+          const offset = index - current;
+          const distance = Math.abs(offset);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`coverflow-item ${offset === 0 ? 'coverflow-current' : ''}`}
+              style={{ '--o': offset, '--d': distance, zIndex: 100 - distance }}
+              aria-hidden={distance > 3}
+              tabIndex={offset === 0 ? 0 : -1}
+              onClick={() => (offset === 0 ? setOpen(index) : go(index))}
+              aria-label={offset === 0 ? `Enlarge: ${item.alt}` : `Show: ${item.alt}`}
+            >
               <img
                 src={item.src.replace('.webp', '-1600.webp')}
                 srcSet={`${item.src.replace('.webp', '-1600.webp')} 1600w, ${item.src} 2560w`}
-                sizes="(max-width: 900px) 88vw, 1400px"
+                sizes="(max-width: 900px) 88vw, 900px"
                 alt={item.alt}
-                loading="lazy"
+                loading={distance > 2 ? 'lazy' : 'eager'}
                 decoding="async"
-                width="1600"
-                height="900"
+                draggable="false"
               />
             </button>
-            <figcaption>{item.caption}</figcaption>
-          </figure>
-        ))}
+          );
+        })}
       </div>
+      <p className="coverflow-caption" aria-live="polite">
+        {items[current].caption}
+      </p>
       <div className="gallery-controls">
         <button type="button" className="gallery-arrow" onClick={() => go(current - 1)} aria-label="Previous screenshot">
           ‹
@@ -658,7 +678,7 @@ function Roadmap() {
       </ol>
       <ol className="roadmap-stages">
         {roadmapStages.map((stage, index) => (
-          <li key={stage.id} className={`roadmap-card roadmap-${stage.status}`} style={{ '--i': index }}>
+          <li key={stage.id} className={`roadmap-card roadmap-${stage.status} glass-glow`} style={{ '--i': index }}>
             <span className="roadmap-chip">{stage.label}</span>
             <h2>{stage.title}</h2>
             <ul>
@@ -766,6 +786,12 @@ function App() {
     };
     const onMove = (event) => {
       if (event.pointerType !== 'mouse') return;
+      const glow = event.target.closest?.('.glass-glow');
+      if (glow) {
+        const area = glow.getBoundingClientRect();
+        glow.style.setProperty('--gx', `${event.clientX - area.left}px`);
+        glow.style.setProperty('--gy', `${event.clientY - area.top}px`);
+      }
       const el = event.target.closest?.('.tilt');
       if (el !== current) {
         reset(current);
@@ -983,7 +1009,7 @@ function App() {
               />
             </video>
             <div style={overlayStyle} />
-            <h1 className="hero-headline">Orbit‑X</h1>
+            <h1 className="hero-headline liquid-metal">Orbit‑X</h1>
             <h2 className="hero-subline">Run the sound, video and pictures for a live show from one cue list. Press GO.</h2>
             <div className="hero-meta">Free for all platforms</div>
             <HeroGo />
@@ -1003,10 +1029,15 @@ function App() {
             </div>
             <AppReveal />
             <div className="features-showcase">
-              <h2 className="section-title">Your whole show in one cue list</h2>
-              <p className="features-lede">
-                Orbit‑X runs the sound, video and pictures for a live show from one cue list. Build the show as a list
-                of cues, then press GO and the next cue plays, on time.
+              <h2 className="section-title liquid-metal">Your whole show in one cue list</h2>
+              <p className="features-lede word-reveal">
+                {'Orbit‑X runs the sound, video and pictures for a live show from one cue list. Build the show as a list of cues, then press GO and the next cue plays, on time.'
+                  .split(' ')
+                  .map((word, index) => (
+                    <span key={index} style={{ '--w': index }}>
+                      {word}{' '}
+                    </span>
+                  ))}
               </p>
               <div className="features-container features-centered">
                 <ul className="main-features-list">
@@ -1044,7 +1075,7 @@ function App() {
               style={{ ...backgroundStyle, filter: 'blur(10px)' }}
             />
             <div style={{ position: 'relative', zIndex: 2 }}>
-              <h2 className="section-title">Contact us with questions or comments</h2>
+              <h2 className="section-title liquid-metal">Contact us with questions or comments</h2>
               <p className="contact-text">
                 <a className="contact-link" href="mailto:info@orbit-x.app">
                   info@orbit-x.app
@@ -1069,7 +1100,7 @@ function App() {
           </div>
           <div className="packages-grid">
             {packageManagers.map((pm) => (
-              <div key={pm.id} id={pm.id} className="package-card tilt">
+              <div key={pm.id} id={pm.id} className="package-card tilt glass-glow">
                 <div className="package-head">
                   <h2>{pm.name}</h2>
                   <span className="store-platforms">{pm.platforms}</span>
@@ -1123,7 +1154,7 @@ function App() {
                 />
               );
               return (
-                <div key={store.id} className="store-tile tilt">
+                <div key={store.id} className="store-tile tilt glass-glow">
                   {store.href ? (
                     <a href={store.href} target="_blank" rel="noreferrer">
                       {badge}
@@ -1151,7 +1182,7 @@ function App() {
           </button>
           <div className="downloads-grid">
             {downloadsData.map((download) => (
-              <article key={download.id} className="download-card tilt">
+              <article key={download.id} className="download-card tilt glass-glow">
                 <div className="download-header">
                   {platformIcons[download.icon]}
                   <div>
@@ -1184,7 +1215,7 @@ function App() {
             </p>
           </div>
           <div className="contact-grid">
-            <div className="contact-card">
+            <div className="contact-card glass-glow">
               <h2>Let me know</h2>
               <p>
                 <a className="contact-link" href="mailto:info@orbit-x.app">
@@ -1193,7 +1224,7 @@ function App() {
               </p>
               <p>Dedicated support for stage managers, designers, educators, and touring companies. We also take all sorts of feedback on the function and direction of features!</p>
             </div>
-            <div className="contact-card">
+            <div className="contact-card glass-glow">
               <h2>Follow the journey</h2>
               <div className="contact-socials">
                 <a
@@ -1225,7 +1256,7 @@ function App() {
                 Behind-the-scenes looks at how Orbit‑X powers rehearsal rooms, cue stacks, and touring rigs.
               </p>
             </div>
-            <div className="contact-card meet-dev-card">
+            <div className="contact-card meet-dev-card glass-glow">
               <h2>Meet the dev</h2>
               <p>
                 Orbit‑X is owned by StoffAudio, the one-person studio founded by Jonathan Stoff. Every release is
@@ -1551,7 +1582,7 @@ function App() {
             Privacy
           </button>
           <a
-            className="nav-tab nav-tab-donate"
+            className="nav-tab nav-tab-donate metal-ring"
             href="https://www.paypal.com/donate/?hosted_button_id=XEAKWNJ9ST2NW"
             target="_blank"
             rel="noreferrer"
