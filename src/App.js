@@ -1277,7 +1277,7 @@ function App() {
                 />
               );
               return (
-                <div key={store.id} className="store-tile tilt glass-glow">
+                <div key={store.id} className="store-tile">
                   {store.href ? (
                     <a href={store.href} target="_blank" rel="noreferrer">
                       {badge}

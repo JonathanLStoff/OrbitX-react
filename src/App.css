@@ -2231,10 +2231,3 @@ body {
   height: 100%;
   pointer-events: none;
 }
-
-.store-tile.glass-glow {
-  justify-content: center;
-  padding: 28px 20px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
